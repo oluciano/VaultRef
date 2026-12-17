@@ -49,6 +49,12 @@ jobs:
     name: Pack & Publish
     needs: test
     runs-on: ubuntu-24.04
+    # Trusted Publishing (OIDC): no API key is stored anywhere. GitHub proves this workflow's identity to
+    # nuget.org, which hands back a short-lived key. The policy lives on nuget.org (owner oluciano,
+    # repository VaultRef, workflow publish.yml, no environment).
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -58,10 +64,13 @@ jobs:
             10.0.x
       - name: Pack
         run: dotnet pack src/VaultRef/VaultRef.csproj --configuration Release --output ./nupkg
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: oluciano
       - name: Push to NuGet.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: dotnet nuget push "./nupkg/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "./nupkg/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   release:
     name: Create GitHub Release
