@@ -1,0 +1,59 @@
+# The sample app, authenticating with its pod's service account (no secret delivered to the app).
+apiVersion: v1
+kind: Namespace
+metadata: { name: apps }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: my-app, namespace: apps }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: intruder, namespace: apps }   # NOT bound to the Vault role: must be rejected
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: appsettings, namespace: apps }
+data:
+  appsettings.json: |
+    {
+      "Vault": {
+        "Address": "http://vault.vault.svc.cluster.local:8200",
+        "Auth": { "Method": "Kubernetes", "Role": "my-app" },
+        "Polling": { "Enabled": true, "IntervalSeconds": 15, "JitterPercent": 10 }
+      },
+      "Kafka": {
+        "BootstrapServers": "kafka:9092",
+        "Topic": "customer-registrations",
+        "GroupId": "my-consumer-group",
+        "SaslUsername": { "from": "vault:services_account/svc-customer", "key": "username" },
+        "SaslPassword": "vault:services_account/svc-customer#password"
+      }
+    }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: my-app, namespace: apps }
+spec:
+  serviceAccountName: my-app
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: vaultref-sample:e2e
+      imagePullPolicy: Never
+      env: [{ name: WATCH, value: "1" }]
+      volumeMounts: [{ name: cfg, mountPath: /app/appsettings.json, subPath: appsettings.json }]
+  volumes: [{ name: cfg, configMap: { name: appsettings } }]
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: intruder, namespace: apps }
+spec:
+  serviceAccountName: intruder
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: vaultref-sample:e2e
+      imagePullPolicy: Never
+      volumeMounts: [{ name: cfg, mountPath: /app/appsettings.json, subPath: appsettings.json }]
+  volumes: [{ name: cfg, configMap: { name: appsettings } }]

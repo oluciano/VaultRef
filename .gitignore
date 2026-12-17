@@ -1,0 +1,11 @@
+bin/
+obj/
+*.nupkg
+*.snupkg
+.vs/
+.idea/
+*.user
+artifacts/
+# Never commit real credentials
+appsettings.*.local.json
+.env

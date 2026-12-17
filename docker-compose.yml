@@ -1,0 +1,12 @@
+# Vault in DEV mode: in-memory, already unsealed, fixed root token.
+# Local development only. Never use in production.
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vaultref-vault
+    cap_add: [IPC_LOCK]
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: dev-root-token
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Documentation: every public member must be documented (CS1591 is an error). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- NuGet package -->
+    <PackageId>VaultRef</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Resolve HashiCorp Vault / OpenBao secret references directly inside appsettings.json ("vault:path#key"), with AppRole and Kubernetes auth, safe reload, and optional low-load polling. Plain Microsoft.Extensions.Configuration - no code changes to your options classes.</Description>
+    <PackageTags>vault;hashicorp-vault;openbao;secrets;configuration;appsettings;kubernetes;approle;iconfiguration</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Authors>Luciano Azevedo</Authors>
+    <Copyright>Copyright (c) 2026 Luciano Azevedo</Copyright>
+    <RepositoryUrl>https://github.com/oluciano/VaultRef</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/oluciano/VaultRef</PackageProjectUrl>
+    <PackageReleaseNotes>First stable release. Vault and OpenBao (KV v2); AppRole, Kubernetes and token auth; on-demand reload; optional low-load polling.</PackageReleaseNotes>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VaultRef.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
